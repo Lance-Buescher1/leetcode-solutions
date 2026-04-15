@@ -33,5 +33,5 @@ class Solution(object):
 
 if __name__ == '__main__':
     s = Solution()
-    # print s.minIncrementForUnique([3, 2, 1, 2, 1, 7])
-    # print s.minIncrementForUnique([0, 2, 2])
+    # print(s.minIncrementForUnique([3, 2, 1, 2, 1, 7]))
+    # print(s.minIncrementForUnique([0, 2, 2]))

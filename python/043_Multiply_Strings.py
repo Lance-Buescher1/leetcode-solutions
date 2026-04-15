@@ -23,7 +23,7 @@ class Solution(object):
     #         if int(fact) == 0:
     #             pass
     #         else:
-    #             print fact
+    #             print(fact)
     #             mid.append(fact + '0' * pos)
     #         pos += 1
     #     res = self.add_strings(mid)
@@ -76,4 +76,4 @@ class Solution(object):
 
 if __name__ == '__main__':
     s = Solution()
-    print s.multiply("98", "9")
+    print(s.multiply("98", "9"))

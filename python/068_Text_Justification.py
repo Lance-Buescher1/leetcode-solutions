@@ -23,7 +23,7 @@ class Solution(object):
                 count = 0
         if len(curr) > 0:
             res_list.append(curr)
-        # print res_list
+        # print(res_list)
         for index, curr in enumerate(res_list):
             text = ''
             remain = sum([len(t) for t in curr])
@@ -70,4 +70,4 @@ class Solution(object):
 
 if __name__ == '__main__':
     s = Solution()
-    print s.fullJustify(["Don't","go","around","saying","the","world","owes","you","a","living;","the","world","owes","you","nothing;","it","was","here","first."],30)
+    print(s.fullJustify(["Don't","go","around","saying","the","world","owes","you","a","living;","the","world","owes","you","nothing;","it","was","here","first."],30))

@@ -39,5 +39,5 @@ class Solution:
 if __name__ == '__main__':
     # begin
     s = Solution()
-    print (s.searchInsert([1,3,5,6],5))    
+    print((s.searchInsert([1,3,5,6],5))    )
     

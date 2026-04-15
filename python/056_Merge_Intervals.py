@@ -25,7 +25,7 @@ class Solution(object):
                 # check next is overlap or totally covered by pos
                 if next.end > intervals[pos].end:
                     intervals[pos].end = next.end
-            # print [(t.start, t.end) for t in intervals], pos
+            # print([(t.start, t.end) for t in intervals], pos)
             else:
                 pos += 1
         return intervals
@@ -33,4 +33,4 @@ class Solution(object):
 if __name__ == '__main__':
     # begin
     s = Solution()
-    print s.merge([[1,3],[2,6],[8,10],[15,18]])
+    print(s.merge([[1,3],[2,6],[8,10],[15,18]]))

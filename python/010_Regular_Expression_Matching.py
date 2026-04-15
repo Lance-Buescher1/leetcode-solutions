@@ -15,7 +15,7 @@ class Solution(object):
         for j in range(1, n):
             if p[j] == '*' and dp[0][j - 1]:
                 dp[0][j + 1] = True
-        # print dp
+        # print(dp)
         for i in range(m):
             for j in range(n):
                 if p[j] == '.' or p[j] == s[i]:
@@ -31,6 +31,6 @@ class Solution(object):
 if __name__ == '__main__':
     # begin
     s = Solution()
-    print s.isMatch("", ".*")
+    print(s.isMatch("", ".*"))
 
 

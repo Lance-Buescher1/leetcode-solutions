@@ -64,4 +64,4 @@ class Solution(object):
 if __name__ == '__main__':
     # begin
     s = Solution()
-    print s.isPalindrome(1001)
+    print(s.isPalindrome(1001))

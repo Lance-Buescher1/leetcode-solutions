@@ -114,7 +114,7 @@ class Solution(object):
                     min_begin = begin
                     min_end = end
                     min_window = window_ls
-        # print min_begin, min_end
+        # print(min_begin, min_end)
         if count == ls_t:
             return s[min_begin: min_end + 1]
         else:
@@ -123,5 +123,5 @@ class Solution(object):
 
 if __name__ == '__main__':
     s = Solution()
-    print s.minWindow('a', 'a')
+    print(s.minWindow('a', 'a'))
 
