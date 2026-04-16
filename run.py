@@ -13,8 +13,8 @@ from typing import *
 # Often missing from repos, these are standard node classes for trees/linked lists.
 class ListNode:
     def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
+            self.val = val
+            self.next = next
 
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
@@ -59,6 +59,24 @@ BASE_GLOBALS = {
 }
 
 # --- 3. Dummy Data Generator ---
+import inspect
+import re
+from typing import Any
+
+_EXACT_STRING = frozenset({'s', 'string', 'word', 'words'})
+_EXACT_AB = frozenset({'a', 'b'})
+_EXACT_T = frozenset({'t'})
+_EXACT_MATRIX = frozenset({'matrix', 'grid', 'board', 'm'})
+_EXACT_HEAD = frozenset({'head', 'l1', 'l2'})
+_EXACT_TREE = frozenset({'root', 'p', 'q', 'tree', 't1', 't2'})
+
+_LIST_KEYWORDS_PATTERN = re.compile(
+    r'list|arr|nums|res|token|forward|backward|used|flowerbed|ratings|vals'
+)
+
+_EMPTY = inspect.Parameter.empty
+
+
 def generate_dummy_input(param: inspect.Parameter) -> Any:
     """
     Attempts to generate a fake input based on type hints or parameter names.
@@ -66,52 +84,46 @@ def generate_dummy_input(param: inspect.Parameter) -> Any:
     """
     annotation = param.annotation
     name = param.name.lower()
-    
-    # Fallback checking based on parameter name if annotation is missing
-    if annotation == inspect.Parameter.empty:
-        # Exact matches for common algorithmic variable names
-        if name in ['s', 'string', 'word', 'words']:
+
+    if annotation is _EMPTY:
+        if name in _EXACT_STRING:
             return "test_string"
-        if name in ['a', 'b']: # Commonly binary strings or ints
+        if name in _EXACT_AB:
             return "1010"
-        if name in ['t']:
+        if name in _EXACT_T:
             return "test_string"
-        if name in ['matrix', 'grid', 'board', 'm']:
-            # Use 9x9 to safely support Sudoku (problem 37) and general grids
+        if name in _EXACT_MATRIX:
             return [[0]*9 for _ in range(9)]
-        if name in ['head', 'l1', 'l2']:
+        if name in _EXACT_HEAD:
             return ListNode(1, ListNode(2))
-        if name in ['root', 'p', 'q', 'tree', 't1', 't2']:
+        if name in _EXACT_TREE:
             return TreeNode(1, TreeNode(2), TreeNode(3))
         if name == 'queries':
             return [[0, 1], [1, 2]]
         if name == 'emails':
             return ["test@example.com", "hello@world.com"]
-            
-        # Prevent `num` from triggering arrays for variables like `numRows` or `numerator`
+
         if 'num' in name and name != 'nums':
             return 1
-            
-        # Substring matches for lists/arrays
-        list_keywords = ['list', 'arr', 'nums', 'res', 'token', 'forward', 'backward', 'used', 'flowerbed', 'ratings', 'vals']
-        if any(kw in name for kw in list_keywords):
+
+        if _LIST_KEYWORDS_PATTERN.search(name):
             return [1, 2, 3]
-            
+
         if 'str' in name:
             return "test_string"
         if 'node' in name:
             return TreeNode(1)
-            
-        return 1 # Default raw value
-        
+
+        return 1
+
     ann_str = str(annotation).lower()
-    
+
     if 'list' in ann_str or 'tuple' in ann_str:
         if 'int' in ann_str:
             return [1, 2, 3, 4]
         if 'str' in ann_str:
             return ["a", "b", "c"]
-        if 'list' in ann_str.replace('list', '', 1): # Nested list (e.g. List[List[int]])
+        if 'list' in ann_str.replace('list', '', 1):
             return [[1, 2], [3, 4]]
         return [1, 2]
     if 'str' in ann_str:
@@ -126,14 +138,14 @@ def generate_dummy_input(param: inspect.Parameter) -> Any:
         return TreeNode(1, TreeNode(2), TreeNode(3))
     if 'listnode' in ann_str:
         return ListNode(1, ListNode(2))
-    
-    return None # Ultimate fallback
+
+    return None
 
 # --- 4. Main Execution Logic ---
 def run_solution_file(filepath: str):
     print(f"\n{'-'*60}")
     print(f"📄 Processing: {filepath}")
-    
+
     # Read the file content
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
@@ -144,7 +156,7 @@ def run_solution_file(filepath: str):
 
     # Create a fresh copy of globals for this specific file execution
     file_globals = dict(BASE_GLOBALS)
-    
+
     try:
         # Execute the code in the isolated global dictionary
         # This registers the `Solution` class into `file_globals`
@@ -161,29 +173,29 @@ def run_solution_file(filepath: str):
         # Instantiate the solution class
         sol_class = file_globals['Solution']
         sol_instance = sol_class()
-        
+
         # Find the single method in the class (ignoring built-in dunder methods)
         methods = [
             (name, func) for name, func in inspect.getmembers(sol_instance, predicate=inspect.ismethod)
             if not name.startswith('__')
         ]
-        
+
         if not methods:
             print("❌ Error: Solution class has no valid methods.")
             return
-            
+
         target_method_name, target_method = methods[0]
         print(f"🔍 Found target method: {target_method_name}")
-        
+
         # Inspect parameters to build dummy inputs
         sig = inspect.signature(target_method)
         kwargs = {}
-        
+
         for param_name, param in sig.parameters.items():
             kwargs[param_name] = generate_dummy_input(param)
-            
+
         print(f"🧪 Auto-generated inputs: {kwargs}")
-        
+
         # Execute the method!
         result = target_method(**kwargs)
         print(f"✅ Execution Successful! Result:\n -> {result}")
@@ -191,11 +203,26 @@ def run_solution_file(filepath: str):
     except Exception as e:
         print(f"❌ Error during execution:\n{traceback.format_exc()}")
 
+
+class _ParamProxy:
+    """Lightweight proxy mimicking inspect.Parameter for generate_dummy_input."""
+    __slots__ = ('name', 'annotation', 'default')
+
+    def __init__(self, name, annotation, default):
+        self.name = name
+        self.annotation = annotation
+        self.default = default
+
+
+# Module-level caches
+_COMPILED_CODE_CACHE = {}
+_BASE_GLOBALS_TEMPLATE = dict(BASE_GLOBALS)
+
 def main(directory_path: str):
     if not os.path.isdir(directory_path):
         print(f"❌ Directory not found: {directory_path}")
         return
-        
+
     for root, _, files in os.walk(directory_path):
         for file in files:
             if file.endswith('.py'):
