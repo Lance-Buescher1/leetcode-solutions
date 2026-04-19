@@ -13,8 +13,8 @@ from typing import *
 # Often missing from repos, these are standard node classes for trees/linked lists.
 class ListNode:
     def __init__(self, val=0, next=None):
-        self.val = val
-        self.next = next
+            self.val = val
+            self.next = next
 
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
@@ -59,6 +59,38 @@ BASE_GLOBALS = {
 }
 
 # --- 3. Dummy Data Generator ---
+import inspect
+from typing import Any
+
+_PARAM_EMPTY = inspect.Parameter.empty
+
+_LIST_KEYWORDS = ('list', 'arr', 'nums', 'res', 'token', 'forward', 'backward', 'used', 'flowerbed', 'ratings', 'vals')
+
+_EXACT_NAME_DISPATCH = {
+    's': "test_string",
+    'string': "test_string",
+    'word': "test_string",
+    'words': "test_string",
+    'a': "1010",
+    'b': "1010",
+    't': "test_string",
+    'queries': [[0, 1], [1, 2]],
+    'emails': ["test@example.com", "hello@world.com"],
+}
+
+_EXACT_NAME_MATRIX = frozenset({'matrix', 'grid', 'board', 'm'})
+_EXACT_NAME_LINKED = frozenset({'head', 'l1', 'l2'})
+_EXACT_NAME_TREE = frozenset({'root', 'p', 'q', 'tree', 't1', 't2'})
+
+_ANNOTATION_TYPE_MAP = {
+    int: 10,
+    float: 10,
+    str: "hello_world",
+    bool: True,
+    dict: {"key": "value"},
+}
+
+
 def generate_dummy_input(param: inspect.Parameter) -> Any:
     """
     Attempts to generate a fake input based on type hints or parameter names.
@@ -66,52 +98,52 @@ def generate_dummy_input(param: inspect.Parameter) -> Any:
     """
     annotation = param.annotation
     name = param.name.lower()
-    
-    # Fallback checking based on parameter name if annotation is missing
-    if annotation == inspect.Parameter.empty:
-        # Exact matches for common algorithmic variable names
-        if name in ['s', 'string', 'word', 'words']:
-            return "test_string"
-        if name in ['a', 'b']: # Commonly binary strings or ints
-            return "1010"
-        if name in ['t']:
-            return "test_string"
-        if name in ['matrix', 'grid', 'board', 'm']:
-            # Use 9x9 to safely support Sudoku (problem 37) and general grids
+
+    if annotation is _PARAM_EMPTY:
+        result = _EXACT_NAME_DISPATCH.get(name)
+        if result is not None:
+            return result
+
+        if name in _EXACT_NAME_MATRIX:
             return [[0]*9 for _ in range(9)]
-        if name in ['head', 'l1', 'l2']:
+        if name in _EXACT_NAME_LINKED:
             return ListNode(1, ListNode(2))
-        if name in ['root', 'p', 'q', 'tree', 't1', 't2']:
+        if name in _EXACT_NAME_TREE:
             return TreeNode(1, TreeNode(2), TreeNode(3))
-        if name == 'queries':
-            return [[0, 1], [1, 2]]
-        if name == 'emails':
-            return ["test@example.com", "hello@world.com"]
-            
-        # Prevent `num` from triggering arrays for variables like `numRows` or `numerator`
+
         if 'num' in name and name != 'nums':
             return 1
-            
-        # Substring matches for lists/arrays
-        list_keywords = ['list', 'arr', 'nums', 'res', 'token', 'forward', 'backward', 'used', 'flowerbed', 'ratings', 'vals']
-        if any(kw in name for kw in list_keywords):
-            return [1, 2, 3]
-            
+
+        for kw in _LIST_KEYWORDS:
+            if kw in name:
+                return [1, 2, 3]
+
         if 'str' in name:
             return "test_string"
         if 'node' in name:
             return TreeNode(1)
-            
-        return 1 # Default raw value
-        
+
+        return 1
+
+    # Fast path for common built-in annotation types
+    direct = _ANNOTATION_TYPE_MAP.get(annotation)
+    if direct is not None:
+        return direct
+
+    # Check for list/tuple type hints directly
+    if annotation is list:
+        return [1, 2]
+    if annotation is tuple:
+        return [1, 2]
+
     ann_str = str(annotation).lower()
-    
+
     if 'list' in ann_str or 'tuple' in ann_str:
         if 'int' in ann_str:
             return [1, 2, 3, 4]
         if 'str' in ann_str:
             return ["a", "b", "c"]
-        if 'list' in ann_str.replace('list', '', 1): # Nested list (e.g. List[List[int]])
+        if 'list' in ann_str.replace('list', '', 1):
             return [[1, 2], [3, 4]]
         return [1, 2]
     if 'str' in ann_str:
@@ -126,14 +158,14 @@ def generate_dummy_input(param: inspect.Parameter) -> Any:
         return TreeNode(1, TreeNode(2), TreeNode(3))
     if 'listnode' in ann_str:
         return ListNode(1, ListNode(2))
-    
-    return None # Ultimate fallback
+
+    return None
 
 # --- 4. Main Execution Logic ---
 def run_solution_file(filepath: str):
     print(f"\n{'-'*60}")
     print(f"📄 Processing: {filepath}")
-    
+
     # Read the file content
     try:
         with open(filepath, 'r', encoding='utf-8') as f:
@@ -144,7 +176,7 @@ def run_solution_file(filepath: str):
 
     # Create a fresh copy of globals for this specific file execution
     file_globals = dict(BASE_GLOBALS)
-    
+
     try:
         # Execute the code in the isolated global dictionary
         # This registers the `Solution` class into `file_globals`
@@ -161,29 +193,29 @@ def run_solution_file(filepath: str):
         # Instantiate the solution class
         sol_class = file_globals['Solution']
         sol_instance = sol_class()
-        
+
         # Find the single method in the class (ignoring built-in dunder methods)
         methods = [
             (name, func) for name, func in inspect.getmembers(sol_instance, predicate=inspect.ismethod)
             if not name.startswith('__')
         ]
-        
+
         if not methods:
             print("❌ Error: Solution class has no valid methods.")
             return
-            
+
         target_method_name, target_method = methods[0]
         print(f"🔍 Found target method: {target_method_name}")
-        
+
         # Inspect parameters to build dummy inputs
         sig = inspect.signature(target_method)
         kwargs = {}
-        
+
         for param_name, param in sig.parameters.items():
             kwargs[param_name] = generate_dummy_input(param)
-            
+
         print(f"🧪 Auto-generated inputs: {kwargs}")
-        
+
         # Execute the method!
         result = target_method(**kwargs)
         print(f"✅ Execution Successful! Result:\n -> {result}")
@@ -192,15 +224,33 @@ def run_solution_file(filepath: str):
         print(f"❌ Error during execution:\n{traceback.format_exc()}")
 
 def main(directory_path: str):
-    if not os.path.isdir(directory_path):
+    try:
+        entries = os.scandir(directory_path)
+    except (NotADirectoryError, FileNotFoundError):
         print(f"❌ Directory not found: {directory_path}")
         return
-        
-    for root, _, files in os.walk(directory_path):
-        for file in files:
-            if file.endswith('.py'):
-                full_path = os.path.join(root, file)
-                run_solution_file(full_path)
+
+    def _process_dir(path):
+        try:
+            scanner = os.scandir(path)
+        except PermissionError:
+            return
+        with scanner:
+            subdirs = []
+            for entry in scanner:
+                try:
+                    if entry.is_file(follow_symlinks=False):
+                        if entry.name.endswith('.py'):
+                            run_solution_file(entry.path)
+                    elif entry.is_dir(follow_symlinks=False):
+                        subdirs.append(entry.path)
+                except OSError:
+                    continue
+            for d in subdirs:
+                _process_dir(d)
+
+    entries.close()
+    _process_dir(directory_path)
 
 if __name__ == "__main__":
     if len(sys.argv) < 1:
